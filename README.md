@@ -9,7 +9,7 @@ CivicConnect is a full-stack civic issue reporting and community engagement web 
 - Maps: Leaflet + OpenStreetMap (react-leaflet)
 - Charts: Recharts
 - Forms/validation: React Hook Form + Zod (light usage)
-- Backend: Supabase (PostgreSQL, Auth, Storage, RLS, Realtime-ready)
+- Backend: Supabase ((PostgreSQL, Auth, Storage, RLS, Realtime-ready))
 
 ## Modes
 - **Demo mode (no Supabase env):** runs fully in-browser using localStorage seed data. Useful for UI/dev preview.
