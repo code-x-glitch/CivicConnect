@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -8,6 +9,9 @@ import {
 import type { Profile } from '../types'
 import { supabase, supabaseConfigured } from '../lib/supabase'
 import { store } from '../services/store'
+
+const SUSPENDED_MESSAGE =
+  'Your CivicConnect account has been suspended. Please contact an administrator.'
 
 type AuthCtx = {
   user: Profile | null
@@ -26,7 +30,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
 
-  const loadProfile = async (client: NonNullable<typeof supabase>, id: string, email = ''): Promise<Profile | null> => {
+  const loadProfile = async (
+    client: NonNullable<typeof supabase>,
+    id: string,
+    email = ''
+  ): Promise<Profile> => {
     const { data, error } = await client
       .from('profiles')
       .select('*')
@@ -35,25 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (error) throw error
 
-    if (data) {
-      return {
-        ...data,
-        email,
-        account_status: 'active',
-      } as Profile
+    if (!data) {
+      throw new Error('Your account profile could not be found. Please contact support.')
     }
-
-    const now = new Date().toISOString()
 
     return {
-      id,
-      full_name: email ? email.split('@')[0] : 'Citizen',
+      ...data,
       email,
-      role: 'citizen',
-      account_status: 'active',
-      created_at: now,
-      updated_at: now,
-    }
+      account_status: data.account_status || 'active',
+    } as Profile
   }
 
   const refresh = async () => {
@@ -68,17 +66,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await client.auth.getSession()
     if (error) throw error
 
-    if (data.session?.user) {
-      const profile = await loadProfile(
-        client,
-        data.session.user.id,
-        data.session.user.email || ''
-      )
-      setUser(profile)
-    } else {
+    if (!data.session?.user) {
       setUser(null)
+      setLoading(false)
+      return
     }
 
+    const profile = await loadProfile(
+      client,
+      data.session.user.id,
+      data.session.user.email || ''
+    )
+
+    if (profile.account_status === 'suspended') {
+      await client.auth.signOut()
+      setUser(null)
+      setLoading(false)
+      throw new Error(SUSPENDED_MESSAGE)
+    }
+
+    setUser(profile)
     setLoading(false)
   }
 
@@ -104,7 +111,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             data.session.user.id,
             data.session.user.email || ''
           )
-          if (active) setUser(profile)
+
+          if (profile.account_status === 'suspended') {
+            await client.auth.signOut()
+            if (active) setUser(null)
+          } else if (active) {
+            setUser(profile)
+          }
         } else if (active) {
           setUser(null)
         }
@@ -136,9 +149,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             session.user.id,
             session.user.email || ''
           )
-          if (active) setUser(profile)
+
+          if (profile.account_status === 'suspended') {
+            await client.auth.signOut()
+            if (active) setUser(null)
+          } else if (active) {
+            setUser(profile)
+          }
         } catch (error) {
           console.error('Could not load profile:', error)
+          if (active) setUser(null)
         } finally {
           if (active) setLoading(false)
         }
@@ -160,17 +180,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    const { error } = await client.auth.signInWithPassword({
+    const { data, error } = await client.auth.signInWithPassword({
       email,
       password,
     })
 
     if (error) throw error
-    await refresh()
+
+    if (!data.user) {
+      throw new Error('Sign-in failed. Please try again.')
+    }
+
+    const profile = await loadProfile(
+      client,
+      data.user.id,
+      data.user.email || ''
+    )
+
+    if (profile.account_status === 'suspended') {
+      await client.auth.signOut()
+      setUser(null)
+      throw new Error(SUSPENDED_MESSAGE)
+    }
+
+    setUser(profile)
   }
 
   const signUp = async (name: string, email: string, password: string) => {
     const client = supabase
+
     if (!supabaseConfigured || !client) {
       throw new Error('Registration requires Supabase configuration.')
     }
@@ -201,6 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resetPassword = async (email: string) => {
     const client = supabase
+
     if (!supabaseConfigured || !client) {
       throw new Error('Password reset requires Supabase configuration.')
     }

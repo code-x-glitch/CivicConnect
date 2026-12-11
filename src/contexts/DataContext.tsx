@@ -207,19 +207,35 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
       // Only admins need the complete profile directory.
       // Citizens can only read their own profile.
+      
+      // Only admins need the complete profile directory.
+      // Email addresses are retrieved through a secure admin-only RPC.
       if (isAdmin) {
-        const pRes = await supabase
-          .from('profiles')
-          .select('*')
-          .order('created_at', { ascending: false })
+        const [pRes, emailRes] = await Promise.all([
+          supabase
+            .from('profiles')
+            .select('*')
+            .order('created_at', { ascending: false }),
+
+          supabase.rpc('admin_list_user_emails'),
+        ])
 
         checkError(pRes.error)
+        checkError(emailRes.error)
+
+        const emailByUserId = new Map<string, string>(
+          (emailRes.data || []).map((entry: any) => [
+            entry.user_id,
+            entry.email || '',
+          ])
+        )
 
         setProfiles((pRes.data || []).map((p: any) => ({
           ...p,
-          email: p.id === user?.id ? user?.email || '' : '',
+          email: emailByUserId.get(p.id) || '',
           account_status: p.account_status || 'active',
         })) as Profile[])
+
       } else if (user) {
         const pRes = await supabase
           .from('profiles')
@@ -234,9 +250,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           email: user.email || '',
           account_status: pRes.data.account_status || 'active',
         } as Profile] : [])
+
       } else {
         setProfiles([])
       }
+
 
       if (user) {
         const nRes = await supabase
