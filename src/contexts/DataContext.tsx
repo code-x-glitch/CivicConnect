@@ -218,7 +218,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProfiles((pRes.data || []).map((p: any) => ({
           ...p,
           email: p.id === user?.id ? user?.email || '' : '',
-          account_status: 'active',
+          account_status: p.account_status || 'active',
         })) as Profile[])
       } else if (user) {
         const pRes = await supabase
@@ -232,7 +232,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProfiles(pRes.data ? [{
           ...pRes.data,
           email: user.email || '',
-          account_status: 'active',
+          account_status: pRes.data.account_status || 'active',
         } as Profile] : [])
       } else {
         setProfiles([])
@@ -462,20 +462,43 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   }
 
   const setUserStatus = async (
-    userId: string,
-    status: 'active' | 'suspended'
-  ) => {
-    if (!supabaseConfigured || !supabase) {
-      store.setUserStatus(user?.id || '', userId, status)
-      await refresh()
-      return
-    }
-
-    // account_status does not exist in the current live profiles table.
-    throw new Error(
-      'Account suspension is not available in the current database schema.'
-    )
+  userId: string,
+  status: 'active' | 'suspended'
+) => {
+  if (!user) {
+    throw new Error('Please sign in first.')
   }
+
+  if (user.role !== 'admin') {
+    throw new Error('Only administrators can change user status.')
+  }
+
+  if (userId === user.id) {
+    throw new Error('You cannot change your own account status.')
+  }
+
+  if (!supabaseConfigured || !supabase) {
+    store.setUserStatus(user.id, userId, status)
+    await refresh()
+    return
+  }
+
+  const result = await supabase
+    .from('profiles')
+    .update({ account_status: status })
+    .eq('id', userId)
+    .eq('role', 'citizen')
+    .select('id')
+    .maybeSingle()
+
+  checkError(result.error)
+
+  if (!result.data) {
+    throw new Error('User not found, or this account cannot be modified.')
+  }
+
+  await refresh()
+}
 
   const listUpdates = async (complaintId: string): Promise<ComplaintUpdate[]> => {
     if (!supabaseConfigured || !supabase) {
