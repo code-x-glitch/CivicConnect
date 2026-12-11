@@ -17,7 +17,8 @@ export default function ReportIssue() {
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState<Category>('Roads')
   const [address, setAddress] = useState('')
-  const [coords, setCoords] = useState({ lat: 40.7128, lng: -74.006 })
+  const [coords, setCoords] = useState({ lat: 20.5937, lng: 78.9629 })
+  const [locationSelected, setLocationSelected] = useState(false)
   const [photos, setPhotos] = useState<{id:string; file:File; src:string}[]>([])
   const [isPublic, setIsPublic] = useState(true)
   const [err, setErr] = useState('')
@@ -25,6 +26,10 @@ export default function ReportIssue() {
   const [doneRef, setDoneRef] = useState('')
   const [undoPhoto, setUndoPhoto] = useState<{item:{id:string; file:File; src:string}; index:number} | null>(null)
   const go = (n:number) => { setDir(n > step ? 1 : -1); setStep(n) }
+  const handleLocationChange = (location: { lat: number; lng: number }) => {
+  setCoords(location)
+  setLocationSelected(true)
+  }
 
   const onFiles = (list: FileList | null) => {
     const arr = Array.from(list || []).filter(f => f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024).slice(0, 5)
@@ -51,6 +56,10 @@ export default function ReportIssue() {
   }
 
   const submit = async () => {
+    if (!locationSelected) {
+  setErr('Please allow location access or select the problem location on the map.')
+  return
+  }
     setErr(''); setSaving(true)
     try {
       const c = await createComplaint({ title, description, category, address, latitude: coords.lat, longitude: coords.lng, is_public: isPublic, files: photos.map(p=>p.file) })
@@ -96,7 +105,7 @@ export default function ReportIssue() {
         <motion.div key="s2" custom={dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{type:'spring', stiffness:380, damping:32}} className="panel">
           <p className="label">Step 2 — Location and evidence</p>
           <div className="field"><label>Pin location on map *</label>
-            <LocationPicker value={coords} onChange={setCoords} />
+            <LocationPicker value={coords} onChange={handleLocationChange} />
             <div className="help">Click the map to place the marker. Lat {coords.lat.toFixed(5)}, Lng {coords.lng.toFixed(5)}</div>
           </div>
           <div className="field"><label htmlFor="addr">Address / landmark *</label><input id="addr" className="input" value={address} onChange={e=>setAddress(e.target.value)} placeholder="Street, area, landmark" /></div>
