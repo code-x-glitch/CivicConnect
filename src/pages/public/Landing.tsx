@@ -57,23 +57,23 @@ export default function Landing() {
 
             <motion.div className="float-card fc-impact" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.6 }}>
               <div className="fc-label">Community impact</div>
-              <div className="fc-title" style={{ fontSize: 28, fontWeight: 800, color: '#1685F8' }}><CountUp value={resolved} /> <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--mute)' }}>resolved</span></div>
+              <div className="fc-title" style={{ fontSize: 28, fontWeight: 800, color: 'var(--primary)' }}><CountUp value={resolved} /> <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--mute)' }}>resolved</span></div>
               <div className="fc-sub">issues fixed this season</div>
             </motion.div>
 
             <motion.div className="float-card fc-map" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.6 }}>
               <div className="mini-map">
                 <svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
-                  <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#D9EEF8"/><stop offset="100%" stopColor="#D4E8D8"/></linearGradient></defs>
+                  <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--crystal)"/><stop offset="100%" stopColor="var(--bg-alt)"/></linearGradient></defs>
                   <rect width="180" height="110" fill="url(#mg)"/>
-                  <path d="M0 70 L40 65 L70 75 L110 55 L150 60 L180 50" fill="none" stroke="#fff" strokeWidth="5"/>
-                  <path d="M60 0 L55 40 L70 75 L80 110" fill="none" stroke="#fff" strokeWidth="4"/>
-                  <path d="M120 0 L115 35 L110 55 L100 110" fill="none" stroke="#fff" strokeWidth="4"/>
-                  <path d="M0 35 L55 40 L115 35 L180 30" fill="none" stroke="#fff" strokeWidth="4"/>
-                  <rect x="10" y="12" width="28" height="18" rx="3" fill="rgba(255,255,255,0.7)"/>
-                  <rect x="75" y="15" width="24" height="14" rx="3" fill="rgba(255,255,255,0.7)"/>
-                  <rect x="130" y="65" width="30" height="20" rx="3" fill="rgba(255,255,255,0.7)"/>
-                  <rect x="15" y="82" width="35" height="18" rx="3" fill="rgba(255,255,255,0.7)"/>
+                  <path d="M0 70 L40 65 L70 75 L110 55 L150 60 L180 50" fill="none" stroke="var(--mini-map-road)" strokeWidth="5"/>
+                  <path d="M60 0 L55 40 L70 75 L80 110" fill="none" stroke="var(--mini-map-road)" strokeWidth="4"/>
+                  <path d="M120 0 L115 35 L110 55 L100 110" fill="none" stroke="var(--mini-map-road)" strokeWidth="4"/>
+                  <path d="M0 35 L55 40 L115 35 L180 30" fill="none" stroke="var(--mini-map-road)" strokeWidth="4"/>
+                  <rect x="10" y="12" width="28" height="18" rx="3" fill="var(--mini-map-bldg)"/>
+                  <rect x="75" y="15" width="24" height="14" rx="3" fill="var(--mini-map-bldg)"/>
+                  <rect x="130" y="65" width="30" height="20" rx="3" fill="var(--mini-map-bldg)"/>
+                  <rect x="15" y="82" width="35" height="18" rx="3" fill="var(--mini-map-bldg)"/>
                 </svg>
                 <span className="map-pin blue" style={{ left: '35%', top: '42%' }} />
                 <span className="map-pin amber" style={{ left: '62%', top: '35%' }} />
@@ -179,7 +179,7 @@ export default function Landing() {
         <div className="grid-2" style={{ alignItems: 'center', gap: 40 }}>
           <div>
             <p className="label">Community map</p>
-            <h2 style={{ fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.15, margin: '0 0 16px', fontWeight: 800, letterSpacing: '-0.03em', color: '#12233F' }}>See what's happening around you.</h2>
+            <h2 style={{ fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.15, margin: '0 0 16px', fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--heading)' }}>See what's happening around you.</h2>
             <p style={{ color: 'var(--body)', fontSize: 18, lineHeight: 1.75, margin: '0 0 24px', maxWidth: 520 }}>Explore reported problems across your neighbourhood and discover where your community needs attention.</p>
             <div className="map-legend" style={{ marginBottom: 24 }}>
               <span className="legend-item"><span className="dot submitted" /> Submitted</span>

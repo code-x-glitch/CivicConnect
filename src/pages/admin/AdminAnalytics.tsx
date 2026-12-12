@@ -1,13 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, CartesianGrid, Legend } from 'recharts'
-
-const COLORS = ['#201d1d','#646262','#007aff','#30d158','#ff9f0a','#ff3b30','#9a9898']
+import { useThemeValue } from '../../lib/theme'
 
 export default function AdminAnalytics() {
   const { complaints } = useData()
   const [range, setRange] = useState('all')
   const [now] = useState(() => Date.now())
+  const theme = useThemeValue()
+  const dark = theme === 'dark'
+  const COLORS = dark ? ['#93C5FD','#B0BED0','#60A5FA','#34D399','#FBBF24','#FB7185','#8495AC'] : ['#201d1d','#646262','#007aff','#30d158','#ff9f0a','#ff3b30','#9a9898']
+  const grid = dark ? '#2A3A52' : '#e5e5e5'
+  const axis = dark ? '#B0BED0' : '#66758A'
+  const tipStyle = { background: dark ? '#17243A' : '#FFFFFF', border: `1px solid ${dark ? 'rgba(174,202,235,0.16)' : '#e5e5e5'}`, color: dark ? '#F1F5FB' : '#1D2939', borderRadius: 8 }
 
   const filtered = useMemo(()=>{
     if (range==='all') return complaints
@@ -69,25 +74,25 @@ export default function AdminAnalytics() {
         <div className="panel">
           <p className="label">Complaints by category</p>
           <div style={{width:'100%', height:280}}>
-            <ResponsiveContainer><BarChart data={byCategory}><CartesianGrid stroke="#e5e5e5" /><XAxis dataKey="name" tick={{fontSize:11}} interval={0} angle={-20} textAnchor="end" height={50}/><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#201d1d" /></BarChart></ResponsiveContainer>
+            <ResponsiveContainer><BarChart data={byCategory}><CartesianGrid stroke={grid} /><XAxis dataKey="name" tick={{fontSize:11, fill: axis}} interval={0} angle={-20} textAnchor="end" height={50}/><YAxis allowDecimals={false} tick={{fill: axis}} /><Tooltip contentStyle={tipStyle} /><Bar dataKey="count" fill={dark ? '#60A5FA' : '#201d1d'} /></BarChart></ResponsiveContainer>
           </div>
         </div>
         <div className="panel">
           <p className="label">Complaints by status</p>
           <div style={{width:'100%', height:280}}>
-            <ResponsiveContainer><PieChart><Pie data={byStatus} dataKey="value" nameKey="name" outerRadius={90} label>{byStatus.map((_,i)=><Cell key={i} fill={COLORS[i%COLORS.length]} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer>
+            <ResponsiveContainer><PieChart><Pie data={byStatus} dataKey="value" nameKey="name" outerRadius={90} label>{byStatus.map((_,i)=><Cell key={i} fill={COLORS[i%COLORS.length]} />)}</Pie><Tooltip contentStyle={tipStyle} /><Legend wrapperStyle={{color: axis}} /></PieChart></ResponsiveContainer>
           </div>
         </div>
         <div className="panel">
           <p className="label">Monthly submissions</p>
           <div style={{width:'100%', height:280}}>
-            <ResponsiveContainer><LineChart data={byMonth}><CartesianGrid stroke="#e5e5e5" /><XAxis dataKey="month" tick={{fontSize:12}} /><YAxis allowDecimals={false} /><Tooltip /><Line type="monotone" dataKey="count" stroke="#201d1d" strokeWidth={2} /></LineChart></ResponsiveContainer>
+            <ResponsiveContainer><LineChart data={byMonth}><CartesianGrid stroke={grid} /><XAxis dataKey="month" tick={{fontSize:12, fill: axis}} /><YAxis allowDecimals={false} tick={{fill: axis}} /><Tooltip contentStyle={tipStyle} /><Line type="monotone" dataKey="count" stroke={dark ? '#60A5FA' : '#201d1d'} strokeWidth={2} /></LineChart></ResponsiveContainer>
           </div>
         </div>
         <div className="panel">
           <p className="label">Resolved vs unresolved</p>
           <div style={{width:'100%', height:280}}>
-            <ResponsiveContainer><PieChart><Pie data={resolvedVs} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} label>{resolvedVs.map((_,i)=><Cell key={i} fill={i===0?'#30d158':'#646262'} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer>
+            <ResponsiveContainer><PieChart><Pie data={resolvedVs} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} label>{resolvedVs.map((_,i)=><Cell key={i} fill={i===0? (dark?'#34D399':'#30d158') : (dark?'#8495AC':'#646262')} />)}</Pie><Tooltip contentStyle={tipStyle} /><Legend wrapperStyle={{color: axis}} /></PieChart></ResponsiveContainer>
           </div>
         </div>
       </div>

@@ -9,9 +9,14 @@ import {
 import type { Profile } from '../types'
 import { supabase, supabaseConfigured } from '../lib/supabase'
 import { store } from '../services/store'
+import { applyTheme, readTheme } from '../lib/theme'
 
 const SUSPENDED_MESSAGE =
   'Your CivicConnect account has been suspended. Please contact an administrator.'
+
+function applyThemeForUser(userId?: string | null) {
+  applyTheme(readTheme(userId))
+}
 
 type AuthCtx = {
   user: Profile | null
@@ -58,7 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = supabase
 
     if (!supabaseConfigured || !client) {
-      setUser(store.currentUser())
+      const localUser = store.currentUser()
+      setUser(localUser)
+      applyThemeForUser(localUser?.id)
       setLoading(false)
       return
     }
@@ -68,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!data.session?.user) {
       setUser(null)
+      applyThemeForUser(null)
       setLoading(false)
       return
     }
@@ -81,11 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (profile.account_status === 'suspended') {
       await client.auth.signOut()
       setUser(null)
+      applyThemeForUser(null)
       setLoading(false)
       throw new Error(SUSPENDED_MESSAGE)
     }
 
     setUser(profile)
+    applyThemeForUser(profile.id)
     setLoading(false)
   }
 
@@ -93,7 +103,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = supabase
 
     if (!supabaseConfigured || !client) {
-      setUser(store.currentUser())
+      const localUser = store.currentUser()
+      setUser(localUser)
+      applyThemeForUser(localUser?.id)
       setLoading(false)
       return
     }
@@ -114,16 +126,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           if (profile.account_status === 'suspended') {
             await client.auth.signOut()
-            if (active) setUser(null)
+            if (active) { setUser(null); applyThemeForUser(null) }
           } else if (active) {
             setUser(profile)
+            applyThemeForUser(profile.id)
           }
         } else if (active) {
           setUser(null)
+          applyThemeForUser(null)
         }
       } catch (error) {
         console.error('Could not load user session:', error)
-        if (active) setUser(null)
+        if (active) { setUser(null); applyThemeForUser(null) }
       } finally {
         if (active) setLoading(false)
       }
@@ -138,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!session?.user) {
         setUser(null)
+        applyThemeForUser(null)
         setLoading(false)
         return
       }
@@ -152,13 +167,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           if (profile.account_status === 'suspended') {
             await client.auth.signOut()
-            if (active) setUser(null)
+            if (active) { setUser(null); applyThemeForUser(null) }
           } else if (active) {
             setUser(profile)
+            applyThemeForUser(profile.id)
           }
         } catch (error) {
           console.error('Could not load profile:', error)
-          if (active) setUser(null)
+          if (active) { setUser(null); applyThemeForUser(null) }
         } finally {
           if (active) setLoading(false)
         }
@@ -176,7 +192,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!supabaseConfigured || !client) {
       await store.login(email, password)
-      setUser(store.currentUser())
+      const localUser = store.currentUser()
+      setUser(localUser)
+      applyThemeForUser(localUser?.id)
       return
     }
 
@@ -200,10 +218,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (profile.account_status === 'suspended') {
       await client.auth.signOut()
       setUser(null)
+      applyThemeForUser(null)
       throw new Error(SUSPENDED_MESSAGE)
     }
 
     setUser(profile)
+    applyThemeForUser(profile.id)
   }
 
   const signUp = async (name: string, email: string, password: string) => {
@@ -229,12 +249,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabaseConfigured || !client) {
       store.logout()
       setUser(null)
+      applyThemeForUser(null)
       return
     }
 
     const { error } = await client.auth.signOut()
     if (error) throw error
     setUser(null)
+    applyThemeForUser(null)
   }
 
   const resetPassword = async (email: string) => {

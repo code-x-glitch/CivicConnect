@@ -44,9 +44,9 @@ export default function MyReports() {
                   const order=['Submitted','Under Review','In Progress','Resolved']
                   const cur = order.indexOf(c.status === 'Rejected' ? 'Submitted' : c.status)
                   const done = i <= cur
-                  return <span key={s} style={{fontSize:12, fontWeight:700, padding:'6px 10px', borderRadius:999, background: done?'rgba(22,133,248,0.10)':'rgba(23,43,77,0.04)', color: done?'#1475DA':'#8A96A8', border:`1px solid ${done?'rgba(22,133,248,0.14)':'rgba(23,43,77,0.06)'}`}}>{s}</span>
+                  return <span key={s} style={{fontSize:12, fontWeight:700, padding:'6px 10px', borderRadius:999, background: done?'var(--primary-soft)':'var(--surface-panel-soft)', color: done?'var(--primary)':'var(--mute)', border:`1px solid ${done?'var(--border-subtle)':'var(--line)'}`}}>{s}</span>
                 })}
-                {c.status==='Rejected' && <span style={{fontSize:12, fontWeight:700, padding:'6px 10px', borderRadius:999, background:'rgba(226,75,74,0.08)', color:'#D14343', border:'1px solid rgba(226,75,74,0.14)'}}>Rejected</span>}
+                {c.status==='Rejected' && <span style={{fontSize:12, fontWeight:700, padding:'6px 10px', borderRadius:999, background:'rgba(251,113,133,0.10)', color:'var(--danger)', border:'1px solid rgba(251,113,133,0.18)'}}>Rejected</span>}
               </div>
             </div>
           ))}

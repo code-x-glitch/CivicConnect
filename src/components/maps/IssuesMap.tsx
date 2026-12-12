@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useThemeValue } from '../../lib/theme'
 import {
   MapContainer,
   TileLayer,
@@ -24,29 +25,39 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 })
 
-const colorFor = (s: string) =>
-  ({
-    Submitted: '#646262',
-    'Under Review': '#ff9f0a',
-    'In Progress': '#007aff',
-    Resolved: '#30d158',
-    Rejected: '#ff3b30',
-  })[s] || '#646262'
+const statusColor = (s: string) => {
+  const dark = document.documentElement.dataset.theme === 'dark'
+  return (({
+    Submitted: dark ? '#8495AC' : '#646262',
+    'Under Review': dark ? '#FBBF24' : '#ff9f0a',
+    'In Progress': dark ? '#60A5FA' : '#007aff',
+    Resolved: dark ? '#34D399' : '#30d158',
+    Rejected: dark ? '#FB7185' : '#ff3b30',
+  } as Record<string, string>)[s] || (dark ? '#8495AC' : '#646262'))
+}
 
-const icon = (s: string) =>
-  L.divIcon({
+const icon = (s: string) => {
+  const dark = document.documentElement.dataset.theme === 'dark'
+  const ring = dark ? '#17243A' : '#201d1d'
+  return L.divIcon({
     className: '',
-    html: `<div style="width:14px;height:14px;border-radius:9999px;background:${colorFor(s)};border:2px solid #201d1d"></div>`,
+    html: `<div style="width:14px;height:14px;border-radius:9999px;background:${statusColor(s)};border:2px solid ${ring};box-shadow:0 1px 4px rgba(0,0,0,.25)"></div>`,
     iconSize: [14, 14],
     iconAnchor: [7, 7],
   })
+}
 
-const locationIcon = L.divIcon({
-  className: '',
-  html: `<div style="width:24px;height:24px;border-radius:50%;background:#1685F8;border:3px solid white;box-shadow:0 1px 8px rgba(0,0,0,.4)"></div>`,
-  iconSize: [24, 24],
-  iconAnchor: [12, 12],
-})
+const locationIcon = () => {
+  const dark = document.documentElement.dataset.theme === 'dark'
+  const border = dark ? '#17243A' : 'white'
+  const bg = dark ? '#60A5FA' : '#1685F8'
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:24px;height:24px;border-radius:50%;background:${bg};border:3px solid ${border};box-shadow:0 1px 8px rgba(0,0,0,.4)"></div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  })
+}
 
 const fallbackCenter: [number, number] = [20.5937, 78.9629]
 
@@ -57,6 +68,7 @@ export function IssuesMap({
   complaints: Complaint[]
   height?: number
 }) {
+  const theme = useThemeValue()
   const center: [number, number] = complaints.length
     ? [complaints[0].latitude, complaints[0].longitude]
     : fallbackCenter
@@ -70,12 +82,12 @@ export function IssuesMap({
         />
         {complaints.map(c => (
           <Marker
-            key={c.id}
+            key={`${c.id}-${theme}`}
             position={[c.latitude, c.longitude]}
             icon={icon(c.status)}
           >
             <Popup>
-              <div style={{ fontFamily: 'monospace', fontSize: 12 }}>
+              <div style={{ fontFamily: 'inherit', fontSize: 12, color: 'var(--ink)' }}>
                 <strong>{c.title}</strong>
                 <br />
                 {c.status} · {c.category}
@@ -121,6 +133,7 @@ export function LocationPicker({
   value: { lat: number; lng: number }
   onChange: (v: { lat: number; lng: number }) => void
 }) {
+  useThemeValue()
   const [gpsMessage, setGpsMessage] = useState('Finding your current location...')
   const [locating, setLocating] = useState(false)
 
@@ -187,7 +200,7 @@ export function LocationPicker({
 
           <Marker
             position={[value.lat, value.lng]}
-            icon={locationIcon}
+            icon={locationIcon()}
             draggable={true}
             eventHandlers={{ dragend: handleDragEnd }}
           />

@@ -31,7 +31,7 @@ export function Spotlight({ children, className='', style }: { children: React.R
     <div className={className} style={{ position:'relative', overflow:'hidden', ...style }}
       onMouseMove={(e)=>{ const r=e.currentTarget.getBoundingClientRect(); setPos({x:e.clientX-r.left,y:e.clientY-r.top,on:true}) }}
       onMouseLeave={()=>setPos(p=>({...p,on:false}))}>
-      <div style={{pointerEvents:'none', position:'absolute', inset:0, background: pos.on ? `radial-gradient(220px circle at ${pos.x}px ${pos.y}px, rgba(0,122,255,0.08), transparent 70%)` : 'transparent'}} />
+      <div style={{pointerEvents:'none', position:'absolute', inset:0, background: pos.on ? `radial-gradient(220px circle at ${pos.x}px ${pos.y}px, var(--primary-soft), transparent 70%)` : 'transparent'}} />
       {children}
     </div>
   )

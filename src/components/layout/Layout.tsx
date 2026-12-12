@@ -148,7 +148,7 @@ export function AppLayout({ mode }: { mode: 'citizen' | 'admin' }) {
           {links.map(([label, to]) => (
             <NavLink key={to} to={to} end={to === '/admin' || to === '/dashboard'} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`} onClick={() => setOpen(false)}>
               <span>{label}</span>
-              {label === 'Notifications' && unread > 0 && <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 700, color: 'var(--primary)', background: 'rgba(22,133,248,0.1)', padding: '2px 8px', borderRadius: 999 }}>{unread}</span>}
+              {label === 'Notifications' && unread > 0 && <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 700, color: 'var(--primary)', background: 'var(--primary-soft)', padding: '2px 8px', borderRadius: 999 }}>{unread}</span>}
             </NavLink>
           ))}
           <div className="side-group" style={{ marginTop: 16 }}>Signed in</div>

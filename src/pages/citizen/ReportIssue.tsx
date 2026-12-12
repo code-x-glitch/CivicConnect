@@ -80,8 +80,8 @@ export default function ReportIssue() {
         {['Issue info','Location & evidence','Review'].map((label, i) => {
           const active = step===i+1; const done = step>i+1;
           return (
-            <div key={label} style={{display:'flex', alignItems:'center', gap:10, padding:'10px 14px', borderRadius:999, background: active?'rgba(22,133,248,0.10)':'rgba(255,255,255,0.65)', border:`1px solid ${active?'rgba(22,133,248,0.18)':'rgba(23,43,77,0.08)'}`, color: active?'#1475DA':'var(--mute)', fontWeight:700, fontSize:13}}>
-              <span style={{width:22,height:22,borderRadius:999,display:'inline-flex',alignItems:'center',justifyContent:'center',background: done||active?'#1685F8':'rgba(23,43,77,0.08)', color: done||active?'#fff':'var(--mute)', fontSize:12}}>{done?'✓':i+1}</span>
+            <div key={label} style={{display:'flex', alignItems:'center', gap:10, padding:'10px 14px', borderRadius:999, background: active?'var(--primary-soft)':'var(--surface-status)', border:`1px solid ${active?'var(--border-subtle)':'var(--line)'}`, color: active?'var(--primary)':'var(--mute)', fontWeight:700, fontSize:13}}>
+              <span style={{width:22,height:22,borderRadius:999,display:'inline-flex',alignItems:'center',justifyContent:'center',background: done||active?'var(--primary)':'var(--line)', color: done||active?'var(--on-primary)':'var(--mute)', fontSize:12}}>{done?'✓':i+1}</span>
               {label}
             </div>
           )

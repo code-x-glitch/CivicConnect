@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
+import { readTheme, setThemeFor, type Theme } from '../../lib/theme'
 
 export default function SettingsPage() {
   const { resetPassword, user } = useAuth()
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  const [theme, setTheme] = useState<'light'|'dark'>(() => (localStorage.getItem('cc_theme') as 'light'|'dark') || 'light')
+  const [theme, setTheme] = useState<Theme>(() => readTheme(user?.id))
   const [emailNotifs, setEmailNotifs] = useState(localStorage.getItem('cc_email_notifs') !== 'off')
 
-  const onTheme = (v: 'light'|'dark') => { setTheme(v); localStorage.setItem('cc_theme', v); document.documentElement.dataset.theme = v }
+  useEffect(() => { setTheme(readTheme(user?.id)) }, [user?.id])
+
+  const onTheme = (v: Theme) => { setTheme(v); setThemeFor(user?.id, v) }
   const onNotifs = (v: boolean) => { setEmailNotifs(v); localStorage.setItem('cc_email_notifs', v ? 'on':'off') }
 
   const sendReset = async () => {
@@ -32,7 +35,7 @@ export default function SettingsPage() {
             <label className="row"><input type="radio" name="theme" checked={theme==='light'} onChange={()=>onTheme('light')} /> Light</label>
             <label className="row"><input type="radio" name="theme" checked={theme==='dark'} onChange={()=>onTheme('dark')} /> Dark</label>
           </div>
-          <p className="help" style={{marginBottom:0}}>Theme preference is saved on this device. (Dark theme uses the same system tokens with inverted surfaces where applied.)</p>
+          <p className="help" style={{marginBottom:0}}>Theme preference is saved for this account on this device. New accounts start in Light mode.</p>
         </div>
         <div className="panel">
           <p className="label">Notifications</p>
