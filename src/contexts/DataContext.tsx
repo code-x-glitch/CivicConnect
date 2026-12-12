@@ -404,9 +404,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const current = complaints.find((c) => c.id === complaintId)
     if (!current) throw new Error('Complaint not found.')
 
-    const updates: Record<string, any> = {
-      updated_at: new Date().toISOString(),
-    }
+    const updates: Record<string, any> = {}
 
     if (patch.assigned_department_id !== undefined) {
       updates.department_id = patch.assigned_department_id
