@@ -24,18 +24,37 @@ export default function ResetPassword() {
 
     const prepareRecovery = async () => {
       try {
-        const params = new URLSearchParams(window.location.search)
-        const code = params.get('code')
+        const url = new URL(window.location.href)
+        const search = url.searchParams
+        const hash = new URLSearchParams(url.hash.startsWith('#') ? url.hash.slice(1) : url.hash)
+
+        const errorDescription = search.get('error_description') || hash.get('error_description')
+        if (errorDescription) {
+          throw new Error(errorDescription)
+        }
+
+        const code = search.get('code')
+        const tokenHash = search.get('token_hash')
+        const type = search.get('type') || hash.get('type')
+        const accessToken = search.get('access_token') || hash.get('access_token')
+        const refreshToken = search.get('refresh_token') || hash.get('refresh_token')
 
         if (code) {
           const { error } = await client.auth.exchangeCodeForSession(code)
           if (error) throw error
+        } else if (tokenHash && type === 'recovery') {
+          const { error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+          if (error) throw error
+        } else if (accessToken && refreshToken) {
+          const { error } = await client.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          })
+          if (error) throw error
+        }
 
-          window.history.replaceState(
-            {},
-            document.title,
-            window.location.pathname
-          )
+        if (code || tokenHash || (accessToken && refreshToken)) {
+          window.history.replaceState({}, document.title, window.location.pathname)
         }
 
         const { data, error } = await client.auth.getSession()
@@ -60,7 +79,7 @@ export default function ResetPassword() {
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' && session && active) {
+      if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') && session && active) {
         setSessionReady(true)
         setErr('')
         setChecking(false)
